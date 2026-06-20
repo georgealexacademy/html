@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Find your starting point – Alex Academy</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&display=swap" rel="stylesheet">
+<style>
+  html,body{margin:0;padding:0;background:transparent;}
+  body{padding:16px 12px;font-family:Helvetica,Arial,sans-serif;}
+</style>
+</head>
+<body>
+<div id="aa-quiz"></div>
+
+<script>
+(function () {
+  // ===================== CONFIG – EDIT THESE 3 LINES =====================
+  var MASTERY_OPTIN     = "https://www.alexacademy.net/courses/learnability-mastery/buy";
+  var FOUNDATIONS_OPTIN = "https://www.alexacademy.net/courses/learnability-foundations/buy";
+  var CALL_LINK         = "https://calendly.com/georgealex-fluency-coach";
+  // ======================================================================
+
+  // Brand
+  var RED="#9b1c21", ORANGE="#f7941d", GREY="#58595b", BLUE="#1c219b", BG="#ffffff", SOFT="#f4f1ec";
+
+  // Each option: text + route. Routes: "m"=Mastery, "f"=Foundations, "c"=Call
+  var QUESTIONS = [
+    { q:"Someone speaks English to you. What happens?",
+      a:[ {t:"I understand. I can answer.", r:"m"},
+          {t:"I understand. But I can not speak. I stop.", r:"m"},
+          {t:"I understand some words. Then I am lost.", r:"f"},
+          {t:"I stop. Almost nothing comes.", r:"f"} ] },
+    { q:"Your English now – how is it?",
+      a:[ {t:"It is in my head. But it does not come out.", r:"m"},
+          {t:"I knew a lot before. Now it is old and slow.", r:"m"},
+          {t:"I learned at school. But it did not stay.", r:"f"},
+          {t:"I start again. I have very little now.", r:"f"} ] },
+    { q:"Why are you here? What do you want?",
+      a:[ {t:"I want to speak. Free. No stop, no fear.", r:"m"},
+          {t:"I want to feel sure when I speak.", r:"m"},
+          {t:"I want to build my English. The right way.", r:"f"},
+          {t:"I want to go from “almost nothing” to “I can use it.”", r:"f"} ] },
+    { q:"Can you read this page alone? No help?",
+      a:[ {t:"Yes. Easy.", r:"m"},
+          {t:"Yes. But it is a little hard.", r:"m"},
+          {t:"Some of it. I need a translator.", r:"f"},
+          {t:"I use a translator now, to read this.", r:"f"} ] },
+    { q:"You speak in a small, friendly group. How do you feel?",
+      a:[ {t:"Afraid. But I know I need this.", r:"m"},
+          {t:"Very afraid. But OK if you help me.", r:"c"},
+          {t:"OK after a few minutes.", r:"m"},
+          {t:"I do not know my level.", r:"c"} ] }
+  ];
+
+  var RESULTS = {
+    mastery: {
+      colour: RED, tag:"Your result",
+      title:"Your English is frozen – let’s thaw it out.",
+      body:"Your English isn’t missing. It’s in there. You understand far more than you can say – and that gap isn’t knowledge, it’s confidence. You don’t need to start over. You need a room to speak in. That’s LearnAbility Mastery: a weekly live session where you actually talk, no corrections flying at you, until English stops being scary. Plus optional daily practice, if you want it.",
+      cta:"Start my free week in Mastery", route:"mastery"
+    },
+    foundations: {
+      colour: BLUE, tag:"Your result",
+      title:"Start with Foundations – build it properly.",
+      body:"You’ve got some English in there – it just never got built properly the first time. That’s not your fault. School taught you rules, not speaking. So we build it again, the right way. That’s LearnAbility Foundations: real English through stories, and a weekly live session where everyone’s a false beginner, everyone makes mistakes, and nobody’s ahead of you. You’ll be speaking sooner than you think.",
+      cta:"Start my free week in Foundations", route:"foundations"
+    },
+    call: {
+      colour: ORANGE, tag:"Your result",
+      title:"Let’s talk first – two minutes, no pressure.",
+      body:"You’re somewhere in between – or just not sure where you stand. That’s completely normal. The worst thing is to guess and land in the wrong room. So let’s not guess. Book a free 30-minute call with me. I’ll listen to you for two minutes – I’m an interpreter, reading where someone’s at is what I do – and tell you exactly where to start. No pitch.",
+      cta:"Book my free 30-minute call", route:"call"
+    }
+  };
+
+  // ---------- styles (scoped) ----------
+  var css = ""
+  + "#aa-quiz *{box-sizing:border-box;margin:0;padding:0;font-family:Helvetica,'Helvetica Neue',Arial,sans-serif}"
+  + "#aa-quiz{max-width:640px;margin:0 auto;color:#2a2a2a;line-height:1.5}"
+  + "#aa-quiz .aa-card{background:"+BG+";border:1px solid #ececec;border-radius:16px;padding:32px 28px;box-shadow:0 6px 24px rgba(0,0,0,.06)}"
+  + "#aa-quiz .aa-bar{height:6px;background:"+SOFT+";border-radius:6px;overflow:hidden;margin-bottom:22px}"
+  + "#aa-quiz .aa-bar span{display:block;height:100%;background:"+ORANGE+";width:0;transition:width .35s ease}"
+  + "#aa-quiz .aa-step{font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:"+GREY+";margin-bottom:10px}"
+  + "#aa-quiz h2{font-family:'Playfair Display',Georgia,serif;font-size:27px;line-height:1.25;color:#1a1a1a;margin-bottom:22px;font-weight:700}"
+  + "#aa-quiz .aa-opt{display:block;width:100%;text-align:left;background:#fff;border:2px solid #e6e6e6;border-radius:12px;padding:16px 18px;margin-bottom:12px;font-size:17px;color:#2a2a2a;cursor:pointer;transition:.15s}"
+  + "#aa-quiz .aa-opt:hover{border-color:"+RED+";background:"+SOFT+"}"
+  + "#aa-quiz .aa-tag{display:inline-block;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:#fff;padding:5px 12px;border-radius:20px;margin-bottom:16px}"
+  + "#aa-quiz .aa-body{font-size:17px;color:#3a3a3a;margin-bottom:24px}"
+  + "#aa-quiz label{display:block;font-size:14px;color:"+GREY+";margin:14px 0 6px}"
+  + "#aa-quiz input{width:100%;padding:14px 16px;font-size:16px;border:2px solid #e0e0e0;border-radius:10px}"
+  + "#aa-quiz input:focus{outline:none;border-color:"+RED+"}"
+  + "#aa-quiz .aa-err{color:"+RED+";font-size:14px;margin-top:8px;display:none}"
+  + "#aa-quiz .aa-btn{display:block;width:100%;border:none;border-radius:12px;padding:18px;font-size:18px;font-weight:700;color:#fff;cursor:pointer;margin-top:22px;transition:.15s}"
+  + "#aa-quiz .aa-btn:hover{filter:brightness(.93)}"
+  + "#aa-quiz .aa-free{font-size:15px;color:"+GREY+";text-align:center;margin-top:14px}"
+  + "#aa-quiz .aa-restart{display:inline-block;background:none;border:none;color:"+GREY+";text-decoration:underline;font-size:14px;cursor:pointer;margin-top:18px}";
+
+  var root = document.getElementById("aa-quiz");
+  var style = document.createElement("style"); style.textContent = css; root.appendChild(style);
+  var stage = document.createElement("div"); root.appendChild(stage);
+
+  var answers = [], current = 0;
+
+  function el(html){ var d=document.createElement("div"); d.innerHTML=html; return d.firstChild; }
+
+  function renderQuestion(i){
+    current = i;
+    var Q = QUESTIONS[i];
+    var pct = Math.round((i/QUESTIONS.length)*100);
+    var html = '<div class="aa-card">'
+      + '<div class="aa-bar"><span style="width:'+pct+'%"></span></div>'
+      + '<div class="aa-step">Question '+(i+1)+' of '+QUESTIONS.length+'</div>'
+      + '<h2>'+Q.q+'</h2><div class="aa-opts"></div></div>';
+    stage.innerHTML = ""; var card = el(html); stage.appendChild(card);
+    var box = card.querySelector(".aa-opts");
+    Q.a.forEach(function(opt){
+      var b = document.createElement("button");
+      b.className="aa-opt"; b.textContent=opt.t;
+      b.onclick=function(){ answers[i]=opt.r; if(i+1<QUESTIONS.length){renderQuestion(i+1);} else {renderResult();} window.scrollTo({top:root.offsetTop-20,behavior:"smooth"}); };
+      box.appendChild(b);
+    });
+  }
+
+  function tally(){
+    var c={m:0,f:0,c:0};
+    answers.forEach(function(r){ c[r]++; });
+    // "I don't know my level" / "very afraid" (Q5) is a strong signal to talk first.
+    // One call answer is enough to route to a human – don't lose the anxious/unsure.
+    if(c.c>=1 && (c.f<=2 && c.m<=2)) return "call";
+    if(c.f>c.m) return "foundations";
+    if(c.m>c.f) return "mastery";
+    // tie -> default to mastery (most adults here are frozen, not zero)
+    return "mastery";
+  }
+
+  function renderResult(){
+    var key = tally();
+    var R = RESULTS[key];
+    var html = '<div class="aa-card">'
+      + '<span class="aa-tag" style="background:'+R.colour+'">'+R.tag+'</span>'
+      + '<h2>'+R.title+'</h2>'
+      + '<p class="aa-body">'+R.body+'</p>'
+      + '<button class="aa-btn" style="background:'+R.colour+'" id="aa-go">'+R.cta+' →</button>';
+    if(R.route!=="call"){
+      html += '<div class="aa-free">No card charged until day 7. Cancel any time before that.</div>';
+    }
+    html += '<button class="aa-restart" id="aa-restart">Start the quiz again</button></div>';
+    stage.innerHTML=""; var card=el(html); stage.appendChild(card);
+
+    card.querySelector("#aa-restart").onclick=function(){ answers=[]; renderQuestion(0); };
+
+    card.querySelector("#aa-go").onclick=function(){
+      var base = R.route==="mastery"?MASTERY_OPTIN : R.route==="foundations"?FOUNDATIONS_OPTIN : CALL_LINK;
+      window.location.href=base;
+    };
+  }
+
+  renderQuestion(0);
+})();
+</script>
+
+</body>
+</html>
